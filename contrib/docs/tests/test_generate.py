@@ -5,7 +5,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import urlsplit
 
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -35,27 +35,19 @@ class GenerateDocsTests(unittest.TestCase):
         )
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
-    def assert_wownero_contacts(self, document):
+    def assert_fork_contacts(self, document):
         urls = [urlsplit(url) for url in re.findall(r"\]\(([^)]+)\)", document)]
         self.assertTrue(any(
-            url.hostname == "matrix.to" and url.fragment == "/#wownero-gen:wowne.ro"
+            url.hostname == "github.com" and url.path == "/mdws-org/wowlet/issues"
             for url in urls
-        ), "Matrix must lead to Wownero's published room")
-        self.assertTrue(any(
-            url.hostname == "webchat.oftc.net"
-            and "wownero" in parse_qs(url.query).get("channels", [])
-            for url in urls
-        ), "Webchat must join Wownero's IRC channel")
-        self.assertTrue(any(
-            url.hostname == "github.com" and url.path == "/wownero/wowlet/issues"
-            for url in urls
-        ), "Bug reports must go to the Wowlet tracker")
-        self.assertTrue(any(
-            url.scheme == "mailto" and url.path == "wownero@wownero.org"
-            for url in urls
-        ), "Email must reach the published Wownero contact")
+        ), "Bug reports must go to this fork's tracker")
         for url in urls:
-            self.assertNotIn("feather", url.geturl().lower(), "Support must not route to Feather")
+            address = url.geturl().lower()
+            self.assertNotIn("feather", address, "Support must not route to Feather")
+            self.assertNotIn("wowne.ro", address, "Support must not route to Wownero")
+            self.assertNotIn("wownero.org", address, "Support must not route to Wownero")
+            self.assertNotIn("/wownero/", address, "Support must not route to Wownero")
+            self.assertNotIn("oftc.net", address, "Support must not route to Wownero's IRC")
 
     def test_support_override_survives_regeneration(self):
         self.write_upstream("report_an_issue.md", "Upstream support contacts")
@@ -65,7 +57,7 @@ class GenerateDocsTests(unittest.TestCase):
             self.write_upstream("report_an_issue.md", body)
             self.generate()
             support = (self.output / "report_an_issue.md").read_text()
-            self.assert_wownero_contacts(support)
+            self.assert_fork_contacts(support)
             self.assertNotIn(body, support)
             self.assertRegex(support, r"(?m)^\[nav_title\]: # \(.+\)$")
             self.assertRegex(support, r"(?m)^\[category\]: # \(.+\)$")
@@ -73,13 +65,16 @@ class GenerateDocsTests(unittest.TestCase):
             self.assertFalse((self.output / "stale.md").exists())
 
     def test_readme_and_security_contacts_agree_with_bundled_help(self):
+        advisories = "https://github.com/mdws-org/wowlet/security/advisories/new"
         readme = (ROOT / "README.md").read_text()
-        support = readme.split("## Support\n", 1)[1].split("\n## ", 1)[0]
-        self.assert_wownero_contacts(support)
+        support = readme.split("## Report a problem\n", 1)[1].split("\n## ", 1)[0]
+        self.assert_fork_contacts(support)
         policy = (ROOT / "SECURITY.md").read_text()
-        self.assertIn("mailto:wownero@wownero.org", policy)
+        self.assertIn(advisories, policy)
+        self.assertNotIn("wownero@wownero.org", policy)
         self.assertNotIn("featherwallet.org", policy)
-
+        help_page = (ROOT / "contrib/docs/overrides/report_an_issue.md").read_text()
+        self.assertIn(advisories, help_page)
 
 if __name__ == "__main__":
     unittest.main()
