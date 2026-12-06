@@ -4,7 +4,7 @@ wowlet is a Wownero desktop wallet, written in C++ with the Qt framework. Upstre
 
 ## Fork of wownero/wowlet
 
-This repository continues [wownero/wowlet](https://codeberg.org/wownero/wowlet), which derives from [Feather](https://github.com/feather-wallet/feather), the Monero desktop wallet. It is maintained in the [mdws-org](https://github.com/mdws-org) organization and has no affiliation with the Wownero project, the Feather project, or the Monero Project. Those projects did not produce this build and cannot support it.
+This repository continues [wownero/wowlet](https://github.com/wownero/wowlet), which derives from [Feather](https://github.com/feather-wallet/feather), the Monero desktop wallet. It is maintained in the [mdws-org](https://github.com/mdws-org) organization and has no affiliation with the Wownero project, the Feather project, or the Monero Project. Those projects did not produce this build and cannot support it.
 
 Forked from upstream commit `93d13a65` (2026-06-27).
 
@@ -32,7 +32,7 @@ For a security vulnerability, follow [SECURITY.md](SECURITY.md) instead. Do not 
 
 ## Upstream projects
 
-- wowlet: https://codeberg.org/wownero/wowlet
+- wowlet: https://github.com/wownero/wowlet
 - Feather: https://github.com/feather-wallet/feather
 - Wownero: https://wownero.org
 
