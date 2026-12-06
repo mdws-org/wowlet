@@ -858,10 +858,9 @@ void MainWindow::checkStuckTransactions() {
 }
 
 void MainWindow::relayPendingTransactions() {
-    // wowlet: rebuild the multi-broadcast map from the wallet's own tx cache
-    // for every pending outgoing tx and re-announce it. Strictly local
-    // sources; the announcement itself goes through the normal (Tor-routed)
-    // broadcast path.
+    // wowlet: rebuild the tx hex map from the wallet's own tx cache for every
+    // pending outgoing tx and re-announce it. Strictly local sources; the
+    // announcement follows Config::multiBroadcast, like a normal send.
     if (m_wallet == nullptr || m_wallet->history() == nullptr) {
         return;
     }
@@ -881,7 +880,22 @@ void MainWindow::relayPendingTransactions() {
         return;
     }
     qDebug() << QString("Re-relaying %1 pending transaction(s) after daemon sync").arg(txHexMap.size());
-    this->onMultiBroadcast(txHexMap);
+
+    if (conf()->get(Config::multiBroadcast).toBool()) {
+        this->onMultiBroadcast(txHexMap);
+        return;
+    }
+
+    // wowlet: multi-broadcast is off, so re-announce only to the node the
+    // wallet is connected to, the same node a normal send relays through.
+    FeatherNode node = m_nodes->connection();
+    if (!node.isValid()) {
+        return;
+    }
+    m_rpc->setDaemonAddress(node.toURL());
+    for (const auto &txHex : txHexMap) {
+        m_rpc->sendRawTransaction(txHex);
+    }
 }
 
 void MainWindow::onSyncStatus(quint64 height, quint64 target, bool daemonSync) {
