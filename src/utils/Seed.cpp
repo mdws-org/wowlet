@@ -86,9 +86,9 @@ Seed::Seed(Type type, QStringList mnemonic, NetworkType::Type networkType)
     if (this->type == Type::POLYSEED) {
         try {
             // Wownero polyseeds carry the registered WOWNERO coin ID in their
-            // checksum and key derivation. Earlier wowlet builds inherited
-            // Feather's MONERO ID, so fall back to it to keep wallets created
-            // by those builds restorable.
+            // checksum and key derivation. wowlet up to 5.1.5 used Feather's
+            // MONERO ID, so fall back to it to keep wallets created by those
+            // builds restorable.
             polyseed::data seed(POLYSEED_WOWNERO);
             polyseed::data seedLegacy(POLYSEED_MONERO);
             polyseed::data* decoded = &seed;
