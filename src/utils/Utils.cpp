@@ -366,7 +366,14 @@ bool portOpen(const QString &hostname, quint16 port) { // TODO: this call should
 
     QTcpSocket socket;
     socket.connectToHost(hostname, port);
-    return socket.waitForConnected(600);
+    if (!socket.waitForConnected(600)) {
+        return false;
+    }
+    // With Qt 6.12 on macOS a refused connection can report as connected for an instant.
+    // A socket that really connected has a peer; a refused one has none.
+    return socket.state() == QAbstractSocket::ConnectedState
+           && !socket.peerAddress().isNull()
+           && socket.peerPort() != 0;
 }
 
 quint16 getDefaultRpcPort(NetworkType::Type type) {
