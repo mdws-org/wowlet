@@ -1,3 +1,5 @@
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/mdws-org/wowlet/badge)](https://scorecard.dev/viewer/?uri=github.com/mdws-org/wowlet)
+
 # wowlet
 
 wowlet is a Wownero desktop wallet, written in C++ with the Qt framework. Upstream builds it for Linux, macOS and Windows. This fork builds it for macOS on Apple Silicon only.
